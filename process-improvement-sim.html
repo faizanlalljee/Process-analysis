@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ProcessIQ — Process Improvement Simulation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --white:   #ffffff;
+  --off:     #f7f8fa;
+  --light:   #f0f2f5;
+  --border:  #e2e5ea;
+  --mid:     #c8cdd8;
+  --muted:   #7a8399;
+  --text:    #1a1d24;
+  --heading: #0d0f14;
+  --blue:    #1a6bff;
+  --blue-lt: #eef3ff;
+  --blue-mid:#dce8ff;
+  --green:   #00a86b;
+  --green-lt:#e6f7f1;
+  --amber:   #d97706;
+  --amber-lt:#fef3e2;
+  --red:     #dc2626;
+  --red-lt:  #fef2f2;
+  --purple:  #7c3aed;
+  --purple-lt:#f3f0ff;
+  --shadow:  0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10), 0 8px 32px rgba(0,0,0,0.06);
+}
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--off);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.page { display: none; min-height: 100vh; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+.page.active { animation: fadeIn 0.3s ease both; }
+
+/* NAV */
+.topnav {
+  background: var(--white); border-bottom: 1px solid var(--border);
+  padding: 0 32px; height: 60px; display: flex; align-items: center; gap: 16px;
+  position: sticky; top: 0; z-index: 100;
+}
+.nav-logo { font-weight: 800; font-size: 18px; color: var(--heading); letter-spacing: -0.5px; }
+.nav-logo span { color: var(--blue); }
+.nav-sep { color: var(--mid); }
+.nav-crumb { font-size: 13px; color: var(--muted); font-weight: 500; }
+.nav-spacer { flex: 1; }
+.nav-score {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--blue-lt); border: 1px solid var(--blue-mid);
+  border-radius: 100px; padding: 5px 14px;
+  font-size: 13px; font-weight: 600; color: var(--blue);
+}
+.btn-back {
+  background: none; border: 1px solid var(--border); border-radius: 8px;
+  padding: 7px 14px; font-size: 13px; font-weight: 500; cursor: pointer;
+  color: var(--muted); transition: all 0.18s; font-family: inherit;
+}
+.btn-back:hover { border-color: var(--text); color: var(--text); }
+
+/* LAYOUT */
+.page-body { max-width: 940px; margin: 0 auto; padding: 40px 24px 80px; }
+.page-body.wide { max-width: 1180px; }
+
+/* TYPE */
+h1 { font-size: 32px; font-weight: 800; color: var(--heading); letter-spacing: -0.8px; line-height: 1.2; }
+h2 { font-size: 22px; font-weight: 700; color: var(--heading); }
+h3 { font-size: 16px; font-weight: 700; color: var(--heading); }
+h4 { font-size: 14px; font-weight: 600; color: var(--heading); }
+p  { color: var(--muted); line-height: 1.7; }
+strong { color: var(--text); font-weight: 600; }
+.eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: var(--blue); margin-bottom: 10px; display: block; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 11px 22px; border-radius: 10px; font-size: 14px;
+  font-weight: 600; cursor: pointer; transition: all 0.18s;
+  font-family: inherit; border: none; text-decoration: none;
+}
+.btn-primary { background: var(--blue); color: #fff; }
+.btn-primary:hover { background: #155ee0; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(26,107,255,0.28); }
+.btn-green   { background: var(--green); color: #fff; }
+.btn-green:hover { background: #008f5a; transform: translateY(-1px); }
+.btn-outline { background: var(--white); color: var(--text); border: 1.5px solid var(--border); }
+.btn-outline:hover { border-color: var(--blue); color: var(--blue); }
+.divider { border: none; border-top: 1px solid var(--border); margin: 28px 0; }
+
+/* CONCEPT NOTE — the star feature */
+.concept-note {
+  background: var(--white);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--blue);
+  border-radius: 0 14px 14px 0;
+  padding: 24px 28px;
+  margin-bottom: 32px;
+  box-shadow: var(--shadow);
+}
+.concept-note .cn-head {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 14px;
+}
+.concept-note .cn-icon {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: var(--blue-lt); display: flex; align-items: center;
+  justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.concept-note .cn-title { font-size: 15px; font-weight: 700; color: var(--heading); }
+.concept-note .cn-sub   { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.concept-note > p       { font-size: 14px; margin-bottom: 16px; }
+.concept-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px; margin-top: 16px;
+}
+.cpill {
+  border-radius: 10px; padding: 12px 14px;
+  border: 1px solid var(--border); background: var(--off);
+}
+.cpill.blue   { border-color: var(--blue-mid);   background: var(--blue-lt); }
+.cpill.green  { border-color: #b2e4d2;  background: var(--green-lt); }
+.cpill.amber  { border-color: #fcd89a;  background: var(--amber-lt); }
+.cpill.red    { border-color: #fca5a5;  background: var(--red-lt);   }
+.cpill.purple { border-color: #d4c0ff;  background: var(--purple-lt);}
+.cpill-term   { font-size: 13px; font-weight: 700; margin-bottom: 3px; }
+.cpill.blue .cpill-term   { color: var(--blue);   }
+.cpill.green .cpill-term  { color: var(--green);  }
+.cpill.amber .cpill-term  { color: var(--amber);  }
+.cpill.red .cpill-term    { color: var(--red);    }
+.cpill.purple .cpill-term { color: var(--purple); }
+.cpill-def    { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+/* PROGRESS STEPS */
+.level-progress { display: flex; align-items: center; gap: 6px; margin-bottom: 30px; flex-wrap: wrap; }
+.lp-step { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--muted); }
+.lp-step.done { color: var(--green); }
+.lp-step.active { color: var(--blue); font-weight: 700; }
+.lp-dot {
+  width: 26px; height: 26px; border-radius: 50%;
+  border: 2px solid var(--border); display: flex; align-items: center;
+  justify-content: center; font-size: 10px; font-weight: 700;
+  background: var(--white); transition: all 0.3s;
+}
+.lp-step.done .lp-dot   { background: var(--green); border-color: var(--green); color: #fff; }
+.lp-step.active .lp-dot { background: var(--blue);  border-color: var(--blue);  color: #fff; }
+.lp-line { flex: 1; min-width: 12px; height: 2px; background: var(--border); border-radius: 1px; }
+.lp-line.done { background: var(--green); }
+
+/* PAGE HEADER */
+.ph-tag {
+  display: inline-block; font-size: 11px; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 1.5px; padding: 4px 12px; border-radius: 100px; margin-bottom: 12px;
+}
+.ph-tag.blue   { background: var(--blue-lt);   color: var(--blue); }
+.ph-tag.red    { background: var(--red-lt);    color: var(--red); }
+.ph-tag.amber  { background: var(--amber-lt);  color: var(--amber); }
+.ph-tag.green  { background: var(--green-lt);  color: var(--green); }
+.ph-tag.purple { background: var(--purple-lt); color: var(--purple); }
+.page-header   { margin-bottom: 28px; }
+.page-header h1 { margin-bottom: 8px; }
+.page-header > p { font-size: 14px; max-width: 580px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px;
+  background: var(--white); border: 1px solid var(--border);
+  box-shadow: var(--shadow-md); border-radius: 12px;
+  padding: 13px 20px; font-size: 13px; font-weight: 500;
+  z-index: 999; animation: fadeIn 0.3s ease both;
+}
+.toast.hidden { display: none; }
+.toast.success { border-color: #b2e4d2; background: var(--green-lt); color: var(--green); }
+.toast.error   { border-color: #fca5a5; background: var(--red-lt);   color: var(--red); }
+
+/* QUIZ OVERLAY */
+.quiz-overlay {
+  position: fixed; inset: 0; background: rgba(10,15,30,0.55);
+  backdrop-filter: blur(4px); z-index: 800;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.quiz-overlay.hidden { display: none; }
+.quiz-box {
+  background: var(--white); border-radius: 20px; padding: 36px;
+  max-width: 580px; width: 100%; box-shadow: var(--shadow-md);
+  animation: fadeIn 0.25s ease both;
+}
+.qlabel { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1.5px; color: var(--blue); margin-bottom: 12px; }
+.qtext  { font-size: 19px; font-weight: 700; color: var(--heading); line-height: 1.35; margin-bottom: 22px; }
+.qopts  { display: flex; flex-direction: column; gap: 9px; margin-bottom: 18px; }
+.qopt   {
+  background: var(--off); border: 1.5px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; cursor: pointer; font-size: 14px; text-align: left;
+  font-family: inherit; color: var(--text); transition: all 0.18s;
+}
+.qopt:hover   { border-color: var(--blue); background: var(--blue-lt); }
+.qopt.correct { border-color: var(--green); background: var(--green-lt); color: var(--green); font-weight: 600; }
+.qopt.wrong   { border-color: var(--red);   background: var(--red-lt);  color: var(--red); }
+.qfb { border-radius: 10px; padding: 13px 16px; font-size: 13px; line-height: 1.65; margin-bottom: 16px; display: none; }
+.qfb.show { display: block; }
+.qfb.pos  { background: var(--green-lt); border: 1px solid #b2e4d2; color: #065f46; }
+.qfb.neg  { background: var(--amber-lt); border: 1px solid #fcd89a; color: #92400e; }
+.qnext { display: none; }
+.qnext.show { display: inline-flex; }
+
+/* ─── HOME ─── */
+.home-hero { text-align: center; padding: 64px 24px 44px; max-width: 680px; margin: 0 auto; }
+.home-hero h1 { font-size: clamp(36px,5.5vw,56px); margin-bottom: 14px; }
+.home-hero p  { font-size: 16px; max-width: 500px; margin: 0 auto 36px; }
+.sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; max-width: 960px; margin: 0 auto; padding: 0 24px 64px; }
+.sc-card {
+  background: var(--white); border: 1.5px solid var(--border);
+  border-radius: 18px; padding: 28px; cursor: pointer;
+  transition: all 0.22s; box-shadow: var(--shadow);
+}
+.sc-card:hover { border-color: var(--blue); transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.sc-emoji  { font-size: 34px; margin-bottom: 14px; }
+.sc-title  { font-size: 17px; font-weight: 800; color: var(--heading); margin-bottom: 6px; }
+.sc-desc   { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 16px; }
+.sc-foot   { display: flex; align-items: center; justify-content: space-between; }
+.diff-badge { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; padding: 3px 10px; border-radius: 100px; }
+.diff-beginner     { background: var(--green-lt); color: var(--green); }
+.diff-intermediate { background: var(--amber-lt); color: var(--amber); }
+.diff-advanced     { background: var(--red-lt);   color: var(--red); }
+.sc-levels { font-size: 12px; color: var(--muted); }
+.sc-arr    { color: var(--blue); font-size: 18px; }
+
+/* ─── HUB ─── */
+.sh-hero {
+  display: flex; align-items: flex-start; gap: 20px;
+  background: var(--white); border: 1px solid var(--border);
+  border-radius: 16px; padding: 26px; margin-bottom: 28px; box-shadow: var(--shadow);
+}
+.sh-emoji { font-size: 44px; flex-shrink: 0; }
+.sh-name  { font-size: 24px; font-weight: 800; color: var(--heading); margin-bottom: 5px; }
+.sh-desc  { font-size: 13px; color: var(--muted); line-height: 1.6; max-width: 540px; }
+.metrics-strip {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px; margin-bottom: 28px;
+}
+.mc { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 13px 15px; box-shadow: var(--shadow); }
+.mc-val   { font-size: 18px; font-weight: 800; color: var(--heading); }
+.mc-val.bad  { color: var(--red); }
+.mc-val.warn { color: var(--amber); }
+.mc-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.levels-list { display: flex; flex-direction: column; gap: 12px; }
+.level-row {
+  background: var(--white); border: 1.5px solid var(--border);
+  border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+  transition: all 0.2s; cursor: pointer;
+}
+.level-row:hover:not(.locked) { border-color: var(--blue); box-shadow: var(--shadow-md); }
+.level-row.locked   { opacity: 0.5; cursor: not-allowed; }
+.level-row.done     { border-color: #b2e4d2; }
+.lr-head { display: flex; align-items: center; gap: 14px; padding: 18px 22px; }
+.lr-num {
+  width: 38px; height: 38px; border-radius: 10px;
+  background: var(--off); border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 800; color: var(--muted); flex-shrink: 0;
+}
+.level-row:not(.locked):not(.done) .lr-num { background: var(--blue-lt); border-color: var(--blue-mid); color: var(--blue); }
+.level-row.done .lr-num { background: var(--green-lt); border-color: #b2e4d2; color: var(--green); }
+.lr-info  { flex: 1; }
+.lr-title { font-size: 14px; font-weight: 700; color: var(--heading); margin-bottom: 2px; }
+.lr-desc  { font-size: 12px; color: var(--muted); }
+.lr-badge { font-size: 12px; font-weight: 600; }
+.lr-badge.done   { color: var(--green); }
+.lr-badge.active { color: var(--blue); }
+.lr-badge.locked { color: var(--muted); }
+.lr-arr   { color: var(--mid); }
+.level-row:not(.locked) .lr-arr { color: var(--blue); }
+
+/* ─── PROCESS FLOW ─── */
+.flow-scroll { overflow-x: auto; padding-bottom: 10px; margin-bottom: 22px; }
+.flow-wrap   { display: flex; align-items: stretch; min-width: max-content; }
+.pf-step {
+  width: 162px; flex-shrink: 0; margin-right: 28px;
+  background: var(--white); border: 1.5px solid var(--border);
+  border-radius: 12px; padding: 15px 13px; cursor: pointer;
+  transition: all 0.2s; position: relative;
+}
+.pf-step:last-child { margin-right: 0; }
+.pf-step::after {
+  content: '→'; position: absolute; right: -22px; top: 50%;
+  transform: translateY(-50%); color: var(--mid); font-size: 18px; pointer-events: none;
+}
+.pf-step:last-child::after { display: none; }
+.pf-step:hover    { border-color: var(--blue); transform: translateY(-3px); box-shadow: var(--shadow); }
+.pf-step.sel      { border-color: var(--blue);   background: var(--blue-lt); }
+.pf-step.fw       { border-color: var(--red);    background: var(--red-lt);  }
+.pf-step.fa       { border-color: var(--amber);  background: var(--amber-lt);}
+.pf-step.fai      { border-color: var(--purple); background: var(--purple-lt);}
+.pf-name  { font-size: 12px; font-weight: 700; color: var(--heading); margin-bottom: 4px; }
+.pf-time  { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+.pf-tags  { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 7px; }
+.pf-tag   { font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; }
+.pf-tag.w { background: var(--red-lt);    color: var(--red);    }
+.pf-tag.a { background: var(--amber-lt);  color: var(--amber);  }
+.pf-tag.i { background: var(--purple-lt); color: var(--purple); }
+.pf-tag.b { background: var(--red-lt);    color: var(--red);    }
+
+/* STEP DETAIL */
+.sdp {
+  background: var(--white); border: 1.5px solid var(--border);
+  border-radius: 14px; padding: 22px; margin-bottom: 22px;
+  display: none; box-shadow: var(--shadow);
+}
+.sdp.on { display: block; animation: fadeIn 0.25s ease both; }
+.sdp-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.sdp-title { font-size: 17px; font-weight: 800; color: var(--heading); }
+.sdp-close { background: none; border: 1px solid var(--border); border-radius: 7px; padding: 5px 10px; cursor: pointer; color: var(--muted); font-size: 13px; font-family: inherit; }
+.sdp-close:hover { color: var(--text); border-color: var(--text); }
+.sdp-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; margin-bottom: 16px; }
+.sdp-stat { background: var(--off); border-radius: 9px; padding: 9px 11px; text-align: center; }
+.sdp-val   { font-size: 15px; font-weight: 800; color: var(--heading); }
+.sdp-lbl   { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.obs-list  { list-style: none; }
+.obs-list li {
+  display: flex; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px; line-height: 1.5; align-items: flex-start;
+}
+.obs-list li:last-child { border-bottom: none; }
+.flag-row  { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.flag-btn  { padding: 7px 14px; border-radius: 8px; border: 1.5px solid; background: none; cursor: pointer; font-size: 12px; font-weight: 600; font-family: inherit; transition: all 0.18s; }
+.flag-btn.waste  { border-color: var(--red);    color: var(--red);    }
+.flag-btn.auto   { border-color: var(--amber);  color: var(--amber);  }
+.flag-btn.ai     { border-color: var(--purple); color: var(--purple); }
+.flag-btn.bottle { border-color: #e97316;       color: #e97316;       }
+.flag-btn.waste.on  { background: var(--red-lt);    }
+.flag-btn.auto.on   { background: var(--amber-lt);  }
+.flag-btn.ai.on     { background: var(--purple-lt); }
+.flag-btn.bottle.on { background: #fff7ed; }
+
+/* RECOMMENDATION CARDS */
+.rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 11px; margin-bottom: 22px; }
+.rec-card { background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; padding: 17px; cursor: pointer; transition: all 0.2s; }
+.rec-card:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: var(--shadow); }
+.rec-card.sel { border-color: var(--blue); background: var(--blue-lt); }
+.rc-icon  { font-size: 22px; margin-bottom: 9px; }
+.rc-title { font-size: 13px; font-weight: 700; color: var(--heading); margin-bottom: 4px; }
+.rc-desc  { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 9px; }
+.rc-meta  { display: flex; gap: 6px; flex-wrap: wrap; }
+.rc-tag   { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 5px; }
+.rc-tag.high   { background: var(--green-lt); color: var(--green); }
+.rc-tag.medium { background: var(--amber-lt); color: var(--amber); }
+.rc-tag.effort { background: var(--light);    color: var(--muted); }
+
+/* KPI CARDS */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(188px, 1fr)); gap: 11px; margin-bottom: 22px; }
+.kpi-card { background: var(--white); border: 1.5px solid var(--border); border-radius: 12px; padding: 15px; cursor: pointer; transition: all 0.2s; }
+.kpi-card:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: var(--shadow); }
+.kpi-card.sel { border-color: var(--blue); background: var(--blue-lt); }
+.kpi-icon { font-size: 20px; margin-bottom: 7px; }
+.kpi-name { font-size: 13px; font-weight: 700; color: var(--heading); margin-bottom: 4px; }
+.kpi-desc { font-size: 12px; color: var(--muted); line-height: 1.5; margin-bottom: 7px; }
+.kpi-type { font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 5px; background: var(--light); color: var(--muted); display: inline-block; }
+
+/* RESULTS */
+.res-hero { text-align: center; padding: 40px 20px 28px; }
+.res-emoji { font-size: 64px; margin-bottom: 14px; }
+.res-score { font-size: 52px; font-weight: 800; color: var(--blue); letter-spacing: -2px; margin-top: 16px; }
+.res-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 13px; margin-bottom: 28px; }
+.rsc { background: var(--white); border: 1px solid var(--border); border-radius: 13px; padding: 18px; text-align: center; box-shadow: var(--shadow); }
+.rsc-val   { font-size: 30px; font-weight: 800; }
+.rsc-label { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 3px; }
+.learn-list { display: flex; flex-direction: column; gap: 9px; }
+.li { background: var(--white); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 0 12px 12px 0; padding: 15px 17px; box-shadow: var(--shadow); }
+.li h4 { margin-bottom: 4px; }
+.li p  { font-size: 13px; }
+.li.g { border-left-color: var(--green);  }
+.li.a { border-left-color: var(--amber);  }
+.li.p { border-left-color: var(--purple); }
+.li.r { border-left-color: var(--red);    }
+
+/* L2 FEEDBACK */
+.flag-feedback { border-radius: 12px; padding: 20px; margin-top: 20px; display: none; }
+.flag-feedback.on { display: block; animation: fadeIn 0.3s ease; }
+</style>
+</head>
+<body>
+
+<!-- ══ PAGE: HOME ══════════════════════════════════ -->
+<div class="page active" id="page-home">
+  <div class="home-hero">
+    <span class="eyebrow">Interactive Learning Simulation</span>
+    <h1>Process<span style="color:var(--blue)">IQ</span></h1>
+    <p style="color:var(--muted)">Learn to analyse real business processes, identify waste and bottlenecks, spot automation and AI opportunities, and use metrics to drive lasting improvement. Choose a scenario to begin.</p>
+  </div>
+  <div class="sc-grid">
+    <div class="sc-card" onclick="openScenario('hospital')">
+      <div class="sc-emoji">🏥</div>
+      <div class="sc-title">Hospital Patient Intake</div>
+      <div class="sc-desc">Patients wait 4+ hours just to be admitted. Staff are overwhelmed. Find the waste, fix the bottlenecks, and bring AI where it makes sense.</div>
+      <div class="sc-foot">
+        <span class="diff-badge diff-beginner">Beginner</span>
+        <span class="sc-levels">5 levels</span>
+        <span class="sc-arr">→</span>
+      </div>
+    </div>
+    <div class="sc-card" onclick="openScenario('ecommerce')">
+      <div class="sc-emoji">📦</div>
+      <div class="sc-title">E-Commerce Order Fulfilment</div>
+      <div class="sc-desc">Customer complaints are rising and orders are delayed. Identify automation wins, reduce errors, and build a metrics-driven improvement plan.</div>
+      <div class="sc-foot">
+        <span class="diff-badge diff-intermediate">Intermediate</span>
+        <span class="sc-levels">5 levels</span>
+        <span class="sc-arr">→</span>
+      </div>
+    </div>
+    <div class="sc-card" onclick="openScenario('bank')">
+      <div class="sc-emoji">🏦</div>
+      <div class="sc-title">Bank Loan Approval</div>
+      <div class="sc-desc">Loan approvals take 3 weeks. Competitors approve in 3 days. Overhaul the process — but compliance cannot be compromised.</div>
+      <div class="sc-foot">
+        <span class="diff-badge diff-advanced">Advanced</span>
+        <span class="sc-levels">5 levels</span>
+        <span class="sc-arr">→</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: SCENARIO HUB ═══════════════════════════ -->
+<div class="page" id="page-hub">
+  <nav class="topnav">
+    <div class="nav-logo">Process<span>IQ</span></div>
+    <div class="nav-sep">|</div>
+    <div class="nav-crumb" id="hub-crumb">Scenario</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-score">🏆 <span id="hub-score">0</span> pts</div>
+    <button class="btn-back" onclick="goTo('page-home')">← Scenarios</button>
+  </nav>
+  <div class="page-body">
+    <div class="sh-hero" id="hub-hero"></div>
+    <div class="metrics-strip" id="hub-metrics"></div>
+    <div style="margin-bottom:16px"><h2 style="margin-bottom:5px">Your Learning Path</h2><p style="font-size:13px">Complete each level in order. Every level starts with a concept note, then puts it into practice.</p></div>
+    <div class="levels-list" id="hub-levels"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: LEVEL 1 — MAP ════════════════════════ -->
+<div class="page" id="page-level1">
+  <nav class="topnav">
+    <div class="nav-logo">Process<span>IQ</span></div>
+    <div class="nav-sep">|</div>
+    <div class="nav-crumb">Level 1 — Map the Process</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-score">🏆 <span id="l1-score">0</span> pts</div>
+    <button class="btn-back" onclick="goTo('page-hub')">← Levels</button>
+  </nav>
+  <div class="page-body wide">
+    <div class="level-progress" id="l1-prog"></div>
+    <div class="page-header">
+      <span class="ph-tag blue">Level 1 of 5</span>
+      <h1>Map the Process</h1>
+      <p>Before you can improve anything, you need to see exactly what is happening today — step by step, person by person.</p>
+    </div>
+
+    <div class="concept-note">
+      <div class="cn-head">
+        <div class="cn-icon">📘</div>
+        <div>
+          <div class="cn-title">Concept Note: What is Process Mapping?</div>
+          <div class="cn-sub">Read this before exploring the process steps below</div>
+        </div>
+      </div>
+      <p>A <strong>process map</strong> (also called a process flow or value stream map) is a visual picture of every step required to deliver an outcome — who does each step, how long it takes, how much volume flows through, and what goes wrong. The key is to document the <em>actual</em> current state (the "as-is"), not the assumed or idealised one. Most organisations are surprised by what they find.</p>
+      <p style="font-size:14px; margin-top:10px; margin-bottom:0;">You are looking for three things: the total end-to-end time, the steps where most time is lost, and how many handoffs exist (each handoff is a risk point for delay and error).</p>
+      <div class="concept-grid">
+        <div class="cpill blue"><div class="cpill-term">Cycle Time</div><div class="cpill-def">How long one step takes from start to finish. Add all steps to get total process time.</div></div>
+        <div class="cpill green"><div class="cpill-term">Value-Added Time</div><div class="cpill-def">Time actually spent transforming or improving the product or service for the customer — they would pay for this.</div></div>
+        <div class="cpill amber"><div class="cpill-term">Non-Value-Added Time</div><div class="cpill-def">Waiting, rework, movement, duplication. Consumes resources but adds nothing the customer values.</div></div>
+        <div class="cpill red"><div class="cpill-term">Handoff</div><div class="cpill-def">When work passes from one person or team to another. Each handoff introduces risk: delay, miscommunication, or dropped context.</div></div>
+        <div class="cpill purple"><div class="cpill-term">Current State (As-Is)</div><div class="cpill-def">What actually happens today, including the workarounds, manual steps, and problems. The starting point for any improvement.</div></div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px"><h2 style="margin-bottom:5px">Explore Each Process Step</h2><p style="font-size:13px">Click any step to see the cycle time, the owner, and field observations. Get familiar with the whole flow before moving on.</p></div>
+    <div class="flow-scroll"><div class="flow-wrap" id="l1-flow"></div></div>
+    <div class="sdp" id="l1-sdp"></div>
+    <hr class="divider">
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="completeLevel1()">I've Explored the Process → Continue to Level 2</button>
+      <span style="font-size:13px; color:var(--muted)" id="l1-status">Explore at least 3 steps to continue.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: LEVEL 2 — FLAG ═══════════════════════ -->
+<div class="page" id="page-level2">
+  <nav class="topnav">
+    <div class="nav-logo">Process<span>IQ</span></div>
+    <div class="nav-sep">|</div>
+    <div class="nav-crumb">Level 2 — Identify Problem Areas</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-score">🏆 <span id="l2-score">0</span> pts</div>
+    <button class="btn-back" onclick="goTo('page-hub')">← Levels</button>
+  </nav>
+  <div class="page-body wide">
+    <div class="level-progress" id="l2-prog"></div>
+    <div class="page-header">
+      <span class="ph-tag red">Level 2 of 5</span>
+      <h1>Identify Problem Areas</h1>
+      <p>Now critically analyse each step and flag what type of problem it has. Getting the categorisation right determines what solution you apply.</p>
+    </div>
+
+    <div class="concept-note" style="border-left-color:var(--red)">
+      <div class="cn-head">
+        <div class="cn-icon" style="background:var(--red-lt)">🔍</div>
+        <div>
+          <div class="cn-title">Concept Note: Categorising Process Problems</div>
+          <div class="cn-sub">Read this before flagging the steps below</div>
+        </div>
+      </div>
+      <p>Not all process problems are the same — and applying the wrong solution wastes time and money. There are four specific problem types you'll be diagnosing. Each requires a different response.</p>
+      <div class="concept-grid">
+        <div class="cpill red">
+          <div class="cpill-term">🔴 Waste (Lean)</div>
+          <div class="cpill-def">Any activity consuming time or resources without adding value the customer would pay for. The 8 Lean wastes are summarised as TIMWOODS: Transport, Inventory, Motion, Waiting, Overproduction, Over-processing, Defects, Skills under-use.</div>
+        </div>
+        <div class="cpill amber">
+          <div class="cpill-term">🤖 Automation Opportunity</div>
+          <div class="cpill-def">Steps that are rule-based, repetitive, and high-volume where software can reliably replace manual work. Key test: does it follow clear, stable, documentable rules with digital inputs? If yes — automate it (RPA or API).</div>
+        </div>
+        <div class="cpill purple">
+          <div class="cpill-term">✨ AI Opportunity</div>
+          <div class="cpill-def">Steps involving judgment, pattern recognition, prediction, or unstructured data where AI can augment — not replace — humans. Best where large datasets exist. In regulated environments, explainability is essential.</div>
+        </div>
+        <div class="cpill red">
+          <div class="cpill-term">🚧 Bottleneck</div>
+          <div class="cpill-def">The single slowest step that limits total output of the process. From Theory of Constraints (Goldratt): improving any step other than the bottleneck does not increase throughput. Find it and fix it first.</div>
+        </div>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:14px;"><strong>Important:</strong> A single step can have multiple problem types. For example, a step can be both wasteful AND a bottleneck AND an automation candidate. Flag all that apply.</p>
+    </div>
+
+    <div style="margin-bottom:16px"><h2 style="margin-bottom:5px">Flag Each Step</h2><p style="font-size:13px">Click a step to open its detail panel, then use the flag buttons to categorise the problem. Flag all types that apply.</p></div>
+    <div class="flow-scroll"><div class="flow-wrap" id="l2-flow"></div></div>
+    <div class="sdp" id="l2-sdp"></div>
+    <hr class="divider">
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="submitFlags()">Submit My Analysis → See Score</button>
+      <span style="font-size:13px; color:var(--muted)" id="l2-status">Click steps and add flags, then submit.</span>
+    </div>
+    <div class="flag-feedback" id="l2-feedback"></div>
+  </div>
+</div>
+
+<!-- ══ PAGE: LEVEL 3 — RECOMMEND ════════════════ -->
+<div class="page" id="page-level3">
+  <nav class="topnav">
+    <div class="nav-logo">Process<span>IQ</span></div>
+    <div class="nav-sep">|</div>
+    <div class="nav-crumb">Level 3 — Recommend Improvements</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-score">🏆 <span id="l3-score">0</span> pts</div>
+    <button class="btn-back" onclick="goTo('page-hub')">← Levels</button>
+  </nav>
+  <div class="page-body">
+    <div class="level-progress" id="l3-prog"></div>
+    <div class="page-header">
+      <span class="ph-tag amber">Level 3 of 5</span>
+      <h1>Recommend Improvements</h1>
+      <p>Based on your analysis, choose the improvements that will have the most impact. Not all changes are equal — prioritisation is itself a skill.</p>
+    </div>
+
+    <div class="concept-note" style="border-left-color:var(--amber)">
+      <div class="cn-head">
+        <div class="cn-icon" style="background:var(--amber-lt)">💡</div>
+        <div>
+          <div class="cn-title">Concept Note: How to Prioritise Improvements</div>
+          <div class="cn-sub">Read this before selecting your recommendations below</div>
+        </div>
+      </div>
+      <p>Having a list of improvements is easy. The real skill is deciding what to do first — and what not to do at all. Two frameworks make this systematic:</p>
+      <div class="concept-grid">
+        <div class="cpill amber">
+          <div class="cpill-term">Impact vs Effort Matrix</div>
+          <div class="cpill-def">Plot improvements on a grid: Impact (High/Low) vs Effort (High/Low). Start with <strong>High Impact, Low Effort</strong> — "quick wins" that build credibility and momentum without large investment.</div>
+        </div>
+        <div class="cpill blue">
+          <div class="cpill-term">Theory of Constraints</div>
+          <div class="cpill-def">The bottleneck caps your entire output. Fixing a non-bottleneck step doesn't increase overall throughput — it creates a more efficient step that still waits for the bottleneck. Fix the constraint first.</div>
+        </div>
+        <div class="cpill green">
+          <div class="cpill-term">Change Sequencing</div>
+          <div class="cpill-def">Some changes depend on others. Digitise inputs before automating processing. Eliminate redundant steps before optimising the ones that remain. Logical ordering prevents wasted effort.</div>
+        </div>
+        <div class="cpill purple">
+          <div class="cpill-term">People & Change</div>
+          <div class="cpill-def">The best technical solution fails without people. Consider who is affected, what training is needed, and how to involve staff early. Process change is change management.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:16px"><h2 style="margin-bottom:5px">Select Your Top Improvements</h2><p style="font-size:13px">Choose up to 5 actions. Consider which problems you flagged in Level 2 and which improvements directly address them.</p></div>
+    <div class="rec-grid" id="l3-recs"></div>
+    <hr class="divider">
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="submitRecs()">Lock In Recommendations → Level 4</button>
+      <span style="font-size:13px; color:var(--muted)" id="l3-status">Select 2–5 improvements.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: LEVEL 4 — METRICS ═══════════════════ -->
+<div class="page" id="page-level4">
+  <nav class="topnav">
+    <div class="nav-logo">Process<span>IQ</span></div>
+    <div class="nav-sep">|</div>
+    <div class="nav-crumb">Level 4 — Define Metrics</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-score">🏆 <span id="l4-score">0</span> pts</div>
+    <button class="btn-back" onclick="goTo('page-hub')">← Levels</button>
+  </nav>
+  <div class="page-body">
+    <div class="level-progress" id="l4-prog"></div>
+    <div class="page-header">
+      <span class="ph-tag green">Level 4 of 5</span>
+      <h1>Define Your Success Metrics</h1>
+      <p>A recommendation without a metric is just a hope. You need to define how you'll know whether your improvements are actually working.</p>
+    </div>
+
+    <div class="concept-note" style="border-left-color:var(--green)">
+      <div class="cn-head">
+        <div class="cn-icon" style="background:var(--green-lt)">📊</div>
+        <div>
+          <div class="cn-title">Concept Note: Measuring Process Performance</div>
+          <div class="cn-sub">Read this before selecting your KPIs below</div>
+        </div>
+      </div>
+      <p>Good process metrics are <strong>balanced</strong> across multiple dimensions. Optimising only one (e.g. speed) routinely destroys another (e.g. quality). This is why single-metric dashboards mislead. The <strong>Balanced Scorecard</strong> approach ensures you measure across four perspectives simultaneously:</p>
+      <div class="concept-grid">
+        <div class="cpill blue"><div class="cpill-term">Speed Metrics</div><div class="cpill-def">End-to-end time, queue wait time, throughput rate. Answer: is the process getting faster?</div></div>
+        <div class="cpill green"><div class="cpill-term">Quality Metrics</div><div class="cpill-def">Error rate, first-time right %, rework rate. Answer: are we getting it right first time?</div></div>
+        <div class="cpill amber"><div class="cpill-term">Cost Metrics</div><div class="cpill-def">Cost per transaction, staff hours per unit. Answer: are we becoming more efficient?</div></div>
+        <div class="cpill purple"><div class="cpill-term">Customer Metrics</div><div class="cpill-def">Satisfaction score, SLA compliance, complaint volume. Answer: do customers feel the difference?</div></div>
+      </div>
+      <p style="font-size:13px; color:var(--muted); margin-top:14px;"><strong>Lead vs Lag indicators:</strong> Lead indicators change quickly (cycle time responds immediately to process change). Lag indicators confirm long-term outcomes (customer retention takes months to change). Use both together — leads to track, lags to confirm.</p>
+    </div>
+
+    <div style="margin-bottom:16px"><h2 style="margin-bottom:5px">Build Your KPI Dashboard</h2><p style="font-size:13px">Select 4–5 metrics that give a balanced picture. Avoid measuring just speed, or just quality. Cover all four dimensions.</p></div>
+    <div class="kpi-grid" id="l4-kpis"></div>
+    <hr class="divider">
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <button class="btn btn-primary" onclick="submitMetrics()">Finalise Metrics → Level 5</button>
+      <span style="font-size:13px; color:var(--muted)" id="l4-status">Select 3–5 KPIs.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: LEVEL 5 — ASSESSMENT ══════════════ -->
+<div class="page" id="page-level5">
+  <nav class="topnav">
+    <div class="nav-logo">Process<span>IQ</span></div>
+    <div class="nav-sep">|</div>
+    <div class="nav-crumb">Level 5 — Assessment</div>
+    <div class="nav-spacer"></div>
+    <div class="nav-score">🏆 <span id="l5-score">0</span> pts</div>
+    <button class="btn-back" onclick="goTo('page-hub')">← Levels</button>
+  </nav>
+  <div class="page-body">
+    <div class="level-progress" id="l5-prog"></div>
+    <div class="page-header">
+      <span class="ph-tag purple">Level 5 of 5</span>
+      <h1>Knowledge Assessment</h1>
+      <p>Answer 5 scenario-specific questions. Each question tests a concept you've used across the previous four levels. Each correct answer earns 50 points.</p>
+    </div>
+
+    <div class="concept-note" style="border-left-color:var(--purple)">
+      <div class="cn-head">
+        <div class="cn-icon" style="background:var(--purple-lt)">🎓</div>
+        <div>
+          <div class="cn-title">Concept Note: The Complete Process Analyst Toolkit</div>
+          <div class="cn-sub">A summary of every concept covered in this simulation — review before you start</div>
+        </div>
+      </div>
+      <p>You have now worked through the full process analysis lifecycle. Here is a consolidated reference of the core frameworks and concepts — use this as your cheat sheet for the assessment and, more importantly, for real work.</p>
+      <div class="concept-grid">
+        <div class="cpill blue"><div class="cpill-term">Process Mapping</div><div class="cpill-def">Document the as-is state honestly: cycle times, volume, owners, handoffs. Reveals the true picture vs the assumed one.</div></div>
+        <div class="cpill red"><div class="cpill-term">Lean Waste (TIMWOODS)</div><div class="cpill-def">8 types: Transport, Inventory, Motion, Waiting, Overproduction, Over-processing, Defects, Skills under-use. Eliminate, then automate.</div></div>
+        <div class="cpill amber"><div class="cpill-term">RPA / Automation</div><div class="cpill-def">For rule-based, high-volume, repetitive tasks with stable rules and digital inputs. Not suitable where judgment or frequent exceptions occur.</div></div>
+        <div class="cpill purple"><div class="cpill-term">AI Augmentation</div><div class="cpill-def">For pattern recognition, prediction, and decision support. Must be explainable in regulated domains. Augments humans — does not replace judgment.</div></div>
+        <div class="cpill green"><div class="cpill-term">Theory of Constraints</div><div class="cpill-def">The bottleneck determines total throughput. Improve the constraint first. Optimising any other step won't increase overall output.</div></div>
+        <div class="cpill blue"><div class="cpill-term">Balanced Metrics</div><div class="cpill-def">Measure speed, quality, cost, and customer outcome together. Use lead indicators to detect change early; lag indicators to confirm it's lasting.</div></div>
+      </div>
+    </div>
+
+    <hr class="divider">
+    <div style="font-size:13px; color:var(--muted); margin-bottom:18px">Progress: <strong id="l5-qcount">0</strong>/5 answered &nbsp;|&nbsp; Correct: <strong id="l5-qcorrect">0</strong></div>
+    <button class="btn btn-primary" id="l5-start" onclick="startAssessment()">Start the Assessment →</button>
+    <div id="l5-done" style="display:none; margin-top:20px;">
+      <div class="concept-note" style="border-left-color:var(--green); margin-bottom:16px">
+        <div class="cn-head">
+          <div class="cn-icon" style="background:var(--green-lt)">✅</div>
+          <div>
+            <div class="cn-title">Assessment Complete!</div>
+            <div class="cn-sub">You answered <span id="l5-final">0/5</span> questions correctly.</div>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-green" onclick="showResults()">See My Full Results →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE: RESULTS ═══════════════════════════════ -->
+<div class="page" id="page-results">
+  <nav class="topnav">
+    <div class="nav-logo">Process<span>IQ</span></div>
+    <div class="nav-sep">|</div>
+    <div class="nav-crumb">Results</div>
+    <div class="nav-spacer"></div>
+    <button class="btn-back" onclick="goTo('page-home')">← New Scenario</button>
+  </nav>
+  <div class="page-body">
+    <div class="res-hero">
+      <div class="res-emoji" id="res-emoji">🎯</div>
+      <h1 id="res-title">Analysis Complete</h1>
+      <p id="res-sub" style="font-size:15px; margin-top:6px">Here's how you performed</p>
+      <div class="res-score" id="res-score">0</div>
+      <p style="font-size:12px; margin-top:4px">Total Points</p>
+    </div>
+    <div class="res-cards" id="res-cards"></div>
+    <hr class="divider">
+    <h2 style="margin-bottom:16px">Key Learnings to Take Away</h2>
+    <div class="learn-list" id="res-learnings"></div>
+    <hr class="divider">
+    <button class="btn btn-primary" onclick="goTo('page-home')">← Try Another Scenario</button>
+  </div>
+</div>
+
+<!-- ══ QUIZ OVERLAY ═════════════════════════════════ -->
+<div class="quiz-overlay hidden" id="quiz-overlay">
+  <div class="quiz-box">
+    <div class="qlabel" id="qlabel">Knowledge Check</div>
+    <div class="qtext"  id="qtext"></div>
+    <div class="qopts"  id="qopts"></div>
+    <div class="qfb"    id="qfb"></div>
+    <button class="btn btn-primary qnext" id="qnext" onclick="onQuizNext()">Continue →</button>
+  </div>
+</div>
+
+<div class="toast hidden" id="toast"></div>
+
+<script>
+/* ════════════════════ DATA ═════════════════════════ */
+const SCENARIOS = {
+  hospital:{
+    name:"Hospital Patient Intake", emoji:"🏥",
+    desc:"Patients are waiting 4+ hours just to be admitted. Staff are overwhelmed. You're the analyst — find the root causes and fix them.",
+    metrics:[
+      {label:"Avg Wait Time",       val:"4.2 hrs",cls:"bad" },
+      {label:"Patient Satisfaction",val:"42/100", cls:"bad" },
+      {label:"Staff Utilisation",   val:"94%",    cls:"warn"},
+      {label:"Error Rate",          val:"8.3%",   cls:"bad" },
+      {label:"Daily Throughput",    val:"68/day", cls:"warn"},
+      {label:"Cost Per Admission",  val:"£380",   cls:"warn"},
+    ],
+    steps:[
+      {id:"s1",name:"Patient Arrives",        time:"0 min",  people:"Receptionist", volume:"High",   issues:["Paper forms filled manually by patient on arrival","No appointment system — walk-ins only","One receptionist handles all arrivals at a single desk"],      waste:true, auto:true, ai:false,bottleneck:true },
+      {id:"s2",name:"ID & Insurance Check",   time:"25 min", people:"Admin Clerk",  volume:"High",   issues:["Admin manually phones insurance provider for each patient","Same patient data re-entered in 3 separate systems","30% of calls result in extended hold times"], waste:true, auto:true, ai:false,bottleneck:true },
+      {id:"s3",name:"Triage Assessment",      time:"15 min", people:"Nurse",        volume:"High",   issues:["Nurse fills paper observation form","No digital handoff — doctor must physically re-read the form","Clinical observations occasionally misread due to handwriting"],waste:false,auto:false,ai:true, bottleneck:false},
+      {id:"s4",name:"Medical History Review", time:"20 min", people:"Doctor",       volume:"Medium", issues:["Doctor collects paper records from a separate filing room","No integration with GP or previous admission records","Duplicate tests ordered when history is missing"],    waste:true, auto:false,ai:true, bottleneck:true },
+      {id:"s5",name:"Bed Assignment",         time:"45 min", people:"Bed Manager",  volume:"Low",    issues:["Whiteboard used to track all bed availability manually","Bed manager phones each ward nurse individually","No real-time visibility — status is always 10–20 min out of date"],waste:true, auto:true, ai:true, bottleneck:true },
+      {id:"s6",name:"Wristband & Docs",       time:"12 min", people:"Admin Clerk",  volume:"High",   issues:["Labels printed on a separate printer in a different room","Patient ID typed manually for a fourth time","Wristband errors occur in approximately 5% of admissions"],        waste:true, auto:true, ai:false,bottleneck:false},
+      {id:"s7",name:"Ward Handover",          time:"18 min", people:"Nurse+Doctor", volume:"High",   issues:["Handover is verbal only — nothing written or digital","Ward nurse is unavailable in approximately 20% of handovers","Notes are sometimes incomplete, leading to follow-up questions"], waste:false,auto:false,ai:true, bottleneck:false},
+    ],
+    quizzes:{
+      1:{q:"What does 'process waste' mean in Lean methodology?",opts:["Any activity that adds cost to the business","Any activity consuming resources without adding value for the customer","Any manual task that could be automated","Any step taking longer than 10 minutes"],ans:1,explain:"Waste (Muda in Lean) is any activity that consumes time, money, or resources without delivering value from the customer's perspective. This includes waiting, rework, unnecessary movement, and duplication — all clearly visible in this intake process."},
+      2:{q:"The ID & Insurance Check takes 25 minutes, mostly waiting on hold. What type of Lean waste is this?",opts:["Defects","Overproduction","Waiting","Over-processing"],ans:2,explain:"Waiting is one of the 8 Lean wastes. The patient (and the clerk) sit idle while the phone rings. Zero value is being added. This is a textbook automation candidate: real-time digital insurance verification via API eliminates the wait entirely."},
+      3:{q:"Which metric best measures whether your intake improvements are working over time?",opts:["Number of new staff hired","Average patient wait time tracked as a 30-day trend","CEO satisfaction score","Number of new IT systems deployed"],ans:1,explain:"Good metrics measure outcomes, not inputs. Average wait time directly reflects the patient experience and process efficiency. Tracking it as a trend — not a one-time snapshot — shows whether changes are sticking, which matters more than a short-term dip."},
+      4:{q:"Triage involves clinical judgment. What role should AI play here?",opts:["Replace the nurse entirely with an AI diagnostic system","Augment the nurse — surface data, flag high-risk patients, support the decision without replacing it","Automate the full decision and alert the doctor only if confidence exceeds 95%","Remove this step to save 15 minutes from the total process time"],ans:1,explain:"AI excels at augmenting judgment: processing data quickly, spotting patterns, flagging risk. Final clinical decisions must remain with trained clinicians. In high-stakes healthcare settings, replacing human judgment with AI is both ethically complex and legally risky without extensive validation."},
+      5:{q:"The bed assignment step has a 45-minute cycle time — the longest in the process. In process analysis, this is called:",opts:["A Bottleneck","A Defect","An Overproduction issue","A Transportation waste"],ans:0,explain:"A bottleneck is the slowest step — it constrains maximum throughput for the entire system (Theory of Constraints). No matter how fast every other step runs, the 45-minute bed assignment caps overall patient flow. Fixing this single step has more impact on total wait time than improving any other step."},
+    }
+  },
+  ecommerce:{
+    name:"E-Commerce Order Fulfilment", emoji:"📦",
+    desc:"Customer complaints are rising. Orders are delayed and wrong. You're called in to analyse the fulfilment process and build a credible improvement plan.",
+    metrics:[
+      {label:"Order Processing Time",val:"26 hrs",  cls:"bad" },
+      {label:"On-Time Delivery",     val:"61%",     cls:"bad" },
+      {label:"Order Error Rate",     val:"6.1%",    cls:"bad" },
+      {label:"Return Rate",          val:"18%",     cls:"bad" },
+      {label:"Cost Per Order",       val:"£14.20",  cls:"warn"},
+      {label:"Customer Satisfaction",val:"51/100",  cls:"bad" },
+    ],
+    steps:[
+      {id:"s1",name:"Order Received",        time:"0 min",  people:"System/Admin",    volume:"Very High",issues:["Orders from 5 channels manually consolidated in a spreadsheet each morning","No real-time inventory check at point of order placement","Duplicate orders created in 3% of cases due to system lag"],  waste:true, auto:true, ai:false,bottleneck:false},
+      {id:"s2",name:"Order Validation",      time:"45 min", people:"Admin Staff",     volume:"High",     issues:["Address verification done manually using a postal lookup tool","Credit check performed via a completely separate system","Fraud check done manually for every single order regardless of risk"], waste:true, auto:true, ai:true, bottleneck:true },
+      {id:"s3",name:"Pick List Generation",  time:"30 min", people:"Supervisor",      volume:"High",     issues:["Paper pick lists printed on a batch basis every 60 minutes","No route optimisation — pickers travel inefficiently through the warehouse","The same item is stocked in 3 different zones due to historical layout"],  waste:true, auto:true, ai:true, bottleneck:false},
+      {id:"s4",name:"Picking & Packing",     time:"8 hrs",  people:"Warehouse Staff", volume:"High",     issues:["Pickers check items manually against a printed order sheet","Wrong items are picked in approximately 6% of orders","No barcode scan at the point of packing to confirm accuracy"],                      waste:false,auto:true, ai:false,bottleneck:true },
+      {id:"s5",name:"Quality Check",         time:"2 hrs",  people:"QC Team",         volume:"Medium",   issues:["100% of orders inspected manually regardless of complexity","Criteria are subjective — different QC staff flag different issues","QC team unavailable during peak dispatch hours, causing pile-up"],          waste:true, auto:false,ai:true, bottleneck:true },
+      {id:"s6",name:"Shipping & Dispatch",   time:"1 hr",   people:"Dispatch Clerk",  volume:"High",     issues:["Labels generated from a system that doesn't connect to the warehouse system","Carrier selected manually for each order","Address errors discovered here — order sent back to the beginning"],               waste:true, auto:true, ai:false,bottleneck:false},
+      {id:"s7",name:"Customer Notification", time:"2 hrs",  people:"Admin Staff",     volume:"High",     issues:["Manual email written and sent when order leaves warehouse","No tracking link included unless customer specifically requests it","Customer service call volume spikes every afternoon due to lack of visibility"], waste:true, auto:true, ai:true, bottleneck:false},
+    ],
+    quizzes:{
+      1:{q:"Order validation takes 45 minutes per batch and consists mainly of repetitive, rule-based checks. Which framework best addresses this?",opts:["Six Sigma DMAIC analysis","Business Process Re-engineering","Robotic Process Automation (RPA)","Agile sprints"],ans:2,explain:"RPA is specifically designed for high-volume, rule-based, repetitive tasks like address verification and credit checks. It mimics human actions in software without changing the underlying systems. DMAIC is for reducing defects; BPR is for radical redesign — RPA is the right fit here."},
+      2:{q:"100% of orders are manually quality-checked, despite only 6% having errors. What improvement would you recommend?",opts:["Hire more QC staff to increase throughput","Implement risk-based sampling — only check high-risk orders in detail","Remove quality checks entirely to speed up dispatch","Move QC responsibility to customers through the returns process"],ans:1,explain:"Risk-based sampling applies intensive scrutiny only where risk is highest (complex orders, new suppliers, large value) and uses lighter-touch spot-checking elsewhere. This dramatically reduces waste while maintaining quality standards. Checking everything equally is itself a form of waste — over-processing."},
+      3:{q:"Which metric combination best captures fulfilment process health?",opts:["Revenue and headcount","On-time delivery %, error rate, cost per order, and customer satisfaction","Number of orders processed and warehouse size","Employee satisfaction score alone"],ans:1,explain:"Balanced metrics span speed (on-time %), quality (error rate), cost (cost per order), and customer outcome (CSAT). Using all four prevents the classic pitfall of optimising one at the expense of others — for example, cutting costs by rushing orders, which increases errors and returns."},
+      4:{q:"AI is proposed for fraud detection in order validation. How does AI-based fraud detection compare to manual checks at scale?",opts:["Less accurate but faster","Equally accurate but cheaper to operate","Improves with data volume, detects complex patterns, and scales without adding headcount","Requires human review of every flagged transaction to be actionable"],ans:2,explain:"ML-based fraud models learn from historical transaction patterns, detect subtle correlations humans would miss, and — critically — scale without linear cost increases. At high volume, they consistently outperform manual checks. Human review is retained only for edge cases and high-value exceptions."},
+      5:{q:"Customers are calling support because they don't know where their order is. What is the correct process improvement?",opts:["Hire more customer service agents to reduce wait times","Add a comprehensive FAQ section to the website","Automate proactive status notifications at each stage — eliminate the customer's need to call","Improve the returns process to recover dissatisfied customers"],ans:2,explain:"The best improvement eliminates the problem at its source. Customers call because of an information gap. Automating proactive notifications removes the need to call at all — this is called 'demand deflection': solving the root cause rather than scaling the symptom-management process."},
+    }
+  },
+  bank:{
+    name:"Bank Loan Approval", emoji:"🏦",
+    desc:"Approvals take 3 weeks. Competitors approve in 3 days. Customers are leaving. The board wants an overhaul — but compliance cannot be compromised.",
+    metrics:[
+      {label:"Approval Cycle Time",   val:"21 days",cls:"bad" },
+      {label:"Application Drop-Off",  val:"34%",    cls:"bad" },
+      {label:"Decision Accuracy",     val:"88%",    cls:"warn"},
+      {label:"Staff Cost per Loan",   val:"£420",   cls:"bad" },
+      {label:"Compliance Exceptions", val:"4.2%",   cls:"warn"},
+      {label:"Customer Satisfaction", val:"48/100", cls:"bad" },
+    ],
+    steps:[
+      {id:"s1",name:"Application Submission",time:"60 min",people:"Applicant+Clerk", volume:"High",   issues:["14-page paper application form — customers visit branch in person","30% of applications submitted incomplete due to unclear requirements","No digital channel available for any part of the submission"],                     waste:true, auto:true, ai:false,bottleneck:false},
+      {id:"s2",name:"Document Collection",   time:"5 days",people:"Rel. Manager",    volume:"High",   issues:["Customers post physical documents — 3–5 days for arrival","No document checklist given upfront to applicants","50% of applications require a chase-up call or letter"],                                                          waste:true, auto:true, ai:false,bottleneck:true },
+      {id:"s3",name:"Eligibility Check",     time:"2 days",people:"Credit Analyst",  volume:"High",   issues:["Analyst manually cross-references 4 separate databases","The same identity check is performed by two different team members","No automated rule application — all logic applied manually from a printed policy guide"],     waste:true, auto:true, ai:true, bottleneck:true },
+      {id:"s4",name:"Credit Risk Scoring",   time:"3 days",people:"Senior Analyst",  volume:"Medium", issues:["Scoring model built in a spreadsheet — last updated 10 years ago","Doesn't incorporate alternative data sources (e.g. open banking, rental history)","Analyst overrides are common but completely undocumented"],              waste:false,auto:false,ai:true, bottleneck:false},
+      {id:"s5",name:"Underwriting Review",   time:"4 days",people:"Underwriter",     volume:"Low",    issues:["100% of applications reviewed manually regardless of risk level","Underwriter queue creates a persistent backlog — no triage","Applicants receive no explanation of the decision outcome"],                                  waste:true, auto:false,ai:true, bottleneck:true },
+      {id:"s6",name:"Compliance & AML",      time:"2 days",people:"Compliance Team", volume:"Medium", issues:["Manual AML screening conducted against sanctions and watchlists","PEP (Politically Exposed Person) check run entirely separately from AML","The same applicant is screened three separate times across the full process"],  waste:true, auto:true, ai:true, bottleneck:false},
+      {id:"s7",name:"Decision & Offer",      time:"2 days",people:"Manager+Admin",   volume:"Medium", issues:["Offer letter written and formatted manually from a Word template","Letter sent by post — adds 3–5 days to the customer's wait","No digital signature option — customer must return a signed physical copy"],                waste:true, auto:true, ai:false,bottleneck:false},
+    ],
+    quizzes:{
+      1:{q:"Document collection averages 5 days with 50% requiring chase-ups. What Lean technique specifically prevents mistakes from occurring at source?",opts:["Poka-Yoke (error-proofing at source)","Six Sigma Black Belt analysis","Business continuity planning","Outsourcing document collection to a third party"],ans:0,explain:"Poka-Yoke is the Lean concept of designing a process to make errors impossible or immediately visible. Here, an interactive digital checklist at the point of application prevents incomplete submissions from entering the system at all — removing the 5-day chase cycle rather than just managing it."},
+      2:{q:"An AI credit scoring model is proposed. In a regulated financial environment, what is the single most critical requirement?",opts:["The model must achieve 100% accuracy before deployment","The model must be explainable (XAI) so that decisions can be justified to regulators and customers","The model must be built entirely in-house by the bank's own team","The model must fully replace human underwriters to make the business case"],ans:1,explain:"In regulated environments, 'black box' AI decisions create legal and compliance risk. Explainable AI (XAI) means the system can articulate why it made a specific decision — essential for regulatory audit trails, fair lending legislation, and customer appeals. A model can be accurate but still non-compliant if it cannot explain itself."},
+      3:{q:"You want to measure whether your improvements are working. Which of these is the best primary LEAD indicator?",opts:["Annual net profit from the loan book","Application-to-decision cycle time","Loan default rate (3-year rolling average)","Total value of the loan book"],ans:1,explain:"Lead indicators respond quickly to process changes. Cycle time improves immediately when you fix delays. Lagging indicators like default rates and profit take months or years to reflect what you changed — useful for long-term validation but a poor tool for testing whether a specific improvement worked."},
+      4:{q:"The underwriting team reviews 100% of applications manually, regardless of risk. What is the best improvement here?",opts:["Automate all underwriting decisions using an AI model","Risk-tiered routing: auto-approve clear low-risk cases, auto-decline obvious rejections, human review only for genuinely complex cases","Hire twice as many underwriters to clear the backlog","Remove underwriting entirely — it adds too much time"],ans:1,explain:"Risk-tiered routing (straight-through processing) is standard in modern banking. Clear-cut low-risk cases are approved automatically. Obvious rejections are declined without manual review. Only genuinely ambiguous or high-value cases go to underwriters. This slashes cycle time while preserving risk management where it actually matters."},
+      5:{q:"AML compliance screening is performed manually three separate times for the same applicant. This is primarily an example of:",opts:["Necessary duplication required by financial regulation","Process waste — specifically duplication or rework","Over-processing caused by recent regulatory change","A quality control safeguard that should be maintained"],ans:1,explain:"Performing the same check three times is duplication waste. Compliance checks must occur — but only once, with results stored centrally and made accessible downstream. Centralising the check removes two of the three instances without reducing compliance coverage by a single basis point."},
+    }
+  }
+};
+
+const REC_OPTIONS=[
+  {icon:"🤖",title:"Automate Data Entry",          desc:"Deploy RPA to eliminate manual re-entry across systems. Connect data sources via APIs to remove all duplication.",               impact:"High",     effort:"Medium"},
+  {icon:"✨",title:"AI Decision Support",           desc:"Use machine learning to flag anomalies, predict outcomes, and surface insights that support human decision-making.",              impact:"Very High", effort:"High"  },
+  {icon:"📱",title:"Digitise Customer Touchpoints", desc:"Replace paper and in-person steps with digital self-service. Customers complete intake steps in advance, reducing friction.",    impact:"High",     effort:"Medium"},
+  {icon:"🔀",title:"Risk-Based Routing",            desc:"Auto-approve clear low-risk cases, route complex ones to humans. End one-size-fits-all processing that wastes expert time.",     impact:"Very High", effort:"Medium"},
+  {icon:"📊",title:"Real-Time Dashboard",           desc:"Give managers live visibility of queues, backlogs, and KPIs. Enable proactive intervention before delays become crises.",         impact:"Medium",   effort:"Low"  },
+  {icon:"🔗",title:"Systems Integration",           desc:"Connect siloed systems so data flows automatically. Eliminate manual lookups, duplicate entry, and rekeying errors entirely.",   impact:"High",     effort:"High" },
+  {icon:"⚡",title:"Eliminate Redundant Steps",     desc:"Remove duplicate checks, unnecessary approvals, and steps with no customer value. Lean the process before automating it.",       impact:"Medium",   effort:"Low"  },
+  {icon:"📬",title:"Proactive Notifications",       desc:"Automatically notify stakeholders at each stage. Eliminate inbound enquiries, chasing calls, and reactive customer service.",    impact:"Medium",   effort:"Low"  },
+];
+
+const KPI_OPTIONS=[
+  {icon:"⏱",name:"End-to-End Cycle Time",    desc:"Total time from request to completion. Primary speed indicator.",               type:"Speed"     },
+  {icon:"✅",name:"First-Time Right Rate",    desc:"% processed correctly without rework on first attempt.",                        type:"Quality"   },
+  {icon:"💰",name:"Cost Per Transaction",    desc:"Total process cost divided by volume. Core efficiency KPI.",                    type:"Cost"      },
+  {icon:"😊",name:"Customer Satisfaction",  desc:"Post-process survey score. Captures whether customers feel the improvement.",    type:"Customer"  },
+  {icon:"📉",name:"Error / Defect Rate",    desc:"% of transactions with errors. Fundamental quality health indicator.",           type:"Quality"   },
+  {icon:"🚀",name:"Throughput Rate",         desc:"Volume processed per hour or day. Capacity and flow measure.",                  type:"Capacity"  },
+  {icon:"⏳",name:"Queue Wait Time",         desc:"Time spent waiting to be worked on. Direct waste indicator.",                   type:"Speed"     },
+  {icon:"🎯",name:"SLA Compliance %",       desc:"% of cases meeting the target turnaround time. Commitment metric.",              type:"Compliance"},
+  {icon:"🤖",name:"Automation Rate",         desc:"% of steps completed without human intervention. Transformation tracker.",      type:"Automation"},
+  {icon:"🔁",name:"Rework Rate",             desc:"% of transactions requiring correction or re-processing.",                      type:"Quality"   },
+];
+
+/* ════════════════════ STATE ═══════════════════════ */
+let S={
+  scenario:null, score:0,
+  unlocked:[true,false,false,false,false],
+  done:[false,false,false,false,false],
+  flags:{}, explored:new Set(),
+  selRecs:[], selKpis:[],
+  qCorrect:0, qAnswered:0, qCallback:null,
+};
+
+/* ════════════════════ NAVIGATION ══════════════════ */
+function goTo(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ════════════════════ OPEN SCENARIO ═══════════════ */
+function openScenario(id){
+  S.scenario=SCENARIOS[id];
+  S.score=0; S.unlocked=[true,false,false,false,false]; S.done=[false,false,false,false,false];
+  S.flags={}; S.explored=new Set(); S.selRecs=[]; S.selKpis=[]; S.qCorrect=0; S.qAnswered=0;
+  S.scenario.steps.forEach(s=>{S.flags[s.id]={waste:false,auto:false,ai:false,bottleneck:false};});
+  renderHub(); goTo('page-hub');
+}
+
+/* ════════════════════ HUB ═════════════════════════ */
+function renderHub(){
+  const sc=S.scenario;
+  document.getElementById('hub-crumb').textContent=sc.name;
+  syncScores();
+  document.getElementById('hub-hero').innerHTML=`<div class="sh-emoji">${sc.emoji}</div><div><div class="sh-name">${sc.name}</div><div class="sh-desc">${sc.desc}</div></div>`;
+  document.getElementById('hub-metrics').innerHTML=sc.metrics.map(m=>`<div class="mc"><div class="mc-val ${m.cls}">${m.val}</div><div class="mc-label">${m.label}</div></div>`).join('');
+  const LDATA=[
+    {title:"Map the Process",          desc:"Explore every step, cycle time, owner, and observation.",            page:"page-level1"},
+    {title:"Identify Problem Areas",   desc:"Flag waste, automation, AI opportunities, and bottlenecks.",         page:"page-level2"},
+    {title:"Recommend Improvements",   desc:"Select the highest-impact improvement actions.",                     page:"page-level3"},
+    {title:"Define Success Metrics",   desc:"Choose balanced KPIs to track whether changes are working.",         page:"page-level4"},
+    {title:"Knowledge Assessment",     desc:"Answer 5 scenario-specific questions to test your understanding.",   page:"page-level5"},
+  ];
+  document.getElementById('hub-levels').innerHTML=LDATA.map((l,i)=>{
+    const locked=!S.unlocked[i], done=S.done[i];
+    const badge=done?'<span class="lr-badge done">✓ Complete</span>':locked?'<span class="lr-badge locked">🔒 Locked</span>':'<span class="lr-badge active">→ Ready</span>';
+    return `<div class="level-row ${locked?'locked':''} ${done?'done':''}" onclick="${!locked?`openLevel(${i},'${l.page}')`:''}" >
+      <div class="lr-head">
+        <div class="lr-num">${done?'✓':i+1}</div>
+        <div class="lr-info"><div class="lr-title">Level ${i+1}: ${l.title}</div><div class="lr-desc">${l.desc}</div></div>
+        ${badge}
+        <div class="lr-arr">›</div>
+      </div></div>`;
+  }).join('');
+}
+
+function openLevel(idx,page){
+  if(!S.unlocked[idx])return;
+  syncScores();
+  const renders=[renderL1,renderL2,renderL3,renderL4,renderL5];
+  renders[idx]();
+  goTo(page);
+}
+
+/* ════════════════════ PROGRESS BAR ═══════════════ */
+function progHTML(cur){
+  const lbl=['Map','Flag','Recommend','Metrics','Assess'];
+  return lbl.map((l,i)=>{
+    const st=i<cur?'done':i===cur?'active':'';
+    return `${i>0?`<div class="lp-line ${i<=cur?'done':''}"></div>`:''}
+    <div class="lp-step ${st}"><div class="lp-dot">${i<cur?'✓':i+1}</div><span>${l}</span></div>`;
+  }).join('');
+}
+
+/* ════════════════════ LEVEL 1 ════════════════════ */
+function renderL1(){
+  document.getElementById('l1-prog').innerHTML=progHTML(0);
+  document.getElementById('l1-sdp').className='sdp';
+  document.getElementById('l1-flow').innerHTML=S.scenario.steps.map(s=>
+    `<div class="pf-step" id="l1-${s.id}" onclick="l1pick('${s.id}')">
+      <div class="pf-name">${s.name}</div>
+      <div class="pf-time">⏱ ${s.time}</div>
+      <div class="pf-time">👤 ${s.people}</div>
+      <div class="pf-time">📊 ${s.volume} vol.</div>
+    </div>`).join('');
+  updateL1status();
+}
+function l1pick(id){
+  S.explored.add(id);
+  const s=S.scenario.steps.find(x=>x.id===id);
+  document.querySelectorAll('#l1-flow .pf-step').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('l1-'+id).classList.add('sel');
+  const p=document.getElementById('l1-sdp');
+  p.className='sdp on';
+  p.innerHTML=`<div class="sdp-top"><div class="sdp-title">${s.name}</div>
+    <button class="sdp-close" onclick="document.getElementById('l1-sdp').className='sdp'">✕ Close</button></div>
+    <div class="sdp-stats">
+      <div class="sdp-stat"><div class="sdp-val">${s.time}</div><div class="sdp-lbl">Cycle Time</div></div>
+      <div class="sdp-stat"><div class="sdp-val">${s.people}</div><div class="sdp-lbl">Owner</div></div>
+      <div class="sdp-stat"><div class="sdp-val">${s.volume}</div><div class="sdp-lbl">Volume</div></div>
+    </div>
+    <h4 style="margin-bottom:10px">Field Observations</h4>
+    <ul class="obs-list">${s.issues.map(i=>`<li><span>⚠️</span><span>${i}</span></li>`).join('')}</ul>`;
+  updateL1status();
+}
+function updateL1status(){
+  const n=S.explored.size,t=S.scenario.steps.length;
+  document.getElementById('l1-status').textContent=n>=3?`${n}/${t} steps explored — ready to continue.`:`Explore at least 3 steps to continue. (${n}/${t} done)`;
+}
+function completeLevel1(){
+  if(S.explored.size<3){showToast('Explore at least 3 steps first.','error');return;}
+  const pts=S.explored.size*15; S.score+=pts; S.done[0]=true; S.unlocked[1]=true;
+  syncScores(); showToast(`Level 1 complete! +${pts} points`,'success'); renderHub(); goTo('page-hub');
+}
+
+/* ════════════════════ LEVEL 2 ════════════════════ */
+function renderL2(){
+  document.getElementById('l2-prog').innerHTML=progHTML(1);
+  document.getElementById('l2-feedback').className='flag-feedback';
+  document.getElementById('l2-sdp').className='sdp';
+  refreshL2flow();
+}
+function refreshL2flow(){
+  document.getElementById('l2-flow').innerHTML=S.scenario.steps.map(s=>{
+    const f=S.flags[s.id];
+    let cls='pf-step';
+    if(f.waste)cls+=' fw'; if(f.auto)cls+=' fa'; if(f.ai)cls+=' fai';
+    const tags=[f.waste?'<span class="pf-tag w">Waste</span>':'',f.auto?'<span class="pf-tag a">Automate</span>':'',f.ai?'<span class="pf-tag i">AI</span>':'',f.bottleneck?'<span class="pf-tag b">Bottleneck</span>':''].join('');
+    return `<div class="${cls}" id="l2-${s.id}" onclick="l2pick('${s.id}')">
+      <div class="pf-name">${s.name}</div><div class="pf-time">⏱ ${s.time}</div>
+      <div class="pf-tags">${tags}</div></div>`;
+  }).join('');
+}
+function l2pick(id){
+  const s=S.scenario.steps.find(x=>x.id===id);
+  document.querySelectorAll('#l2-flow .pf-step').forEach(e=>e.classList.remove('sel'));
+  document.getElementById('l2-'+id).classList.add('sel');
+  const f=S.flags[id];
+  const p=document.getElementById('l2-sdp'); p.className='sdp on';
+  p.innerHTML=`<div class="sdp-top"><div class="sdp-title">${s.name}</div>
+    <button class="sdp-close" onclick="document.getElementById('l2-sdp').className='sdp'">✕ Close</button></div>
+    <div class="sdp-stats">
+      <div class="sdp-stat"><div class="sdp-val">${s.time}</div><div class="sdp-lbl">Cycle Time</div></div>
+      <div class="sdp-stat"><div class="sdp-val">${s.people}</div><div class="sdp-lbl">Owner</div></div>
+      <div class="sdp-stat"><div class="sdp-val">${s.volume}</div><div class="sdp-lbl">Volume</div></div>
+    </div>
+    <ul class="obs-list">${s.issues.map(i=>`<li><span>⚠️</span><span>${i}</span></li>`).join('')}</ul>
+    <div class="flag-row">
+      <button class="flag-btn waste  ${f.waste?'on':''}"      onclick="toggleFlag('${id}','waste')">🔴 Waste</button>
+      <button class="flag-btn auto   ${f.auto?'on':''}"       onclick="toggleFlag('${id}','auto')">🤖 Automate</button>
+      <button class="flag-btn ai     ${f.ai?'on':''}"         onclick="toggleFlag('${id}','ai')">✨ AI Opportunity</button>
+      <button class="flag-btn bottle ${f.bottleneck?'on':''}" onclick="toggleFlag('${id}','bottleneck')">🚧 Bottleneck</button>
+    </div>`;
+}
+function toggleFlag(id,type){
+  S.flags[id][type]=!S.flags[id][type];
+  refreshL2flow(); l2pick(id);
+}
+function submitFlags(){
+  const sc=S.scenario; let correct=0,total=0;
+  sc.steps.forEach(s=>{const f=S.flags[s.id];['waste','auto','ai','bottleneck'].forEach(t=>{total++;if(f[t]===s[t])correct++;});});
+  const acc=Math.round(correct/total*100), pts=Math.round(acc*2.5);
+  S.score+=pts; S.done[1]=true; S.unlocked[2]=true; syncScores();
+  let missed=[];
+  sc.steps.forEach(s=>{const f=S.flags[s.id];
+    if(f.waste!==s.waste&&s.waste)missed.push(`<strong>${s.name}</strong> — contains waste`);
+    if(f.auto !==s.auto &&s.auto )missed.push(`<strong>${s.name}</strong> — automation opportunity`);
+    if(f.ai   !==s.ai   &&s.ai   )missed.push(`<strong>${s.name}</strong> — AI opportunity`);
+    if(f.bottleneck!==s.bottleneck&&s.bottleneck)missed.push(`<strong>${s.name}</strong> — is a bottleneck`);
+  });
+  const col=acc>=70?'var(--green-lt)':'var(--amber-lt)', bdr=acc>=70?'#b2e4d2':'#fcd89a';
+  const fb=document.getElementById('l2-feedback'); fb.className='flag-feedback on';
+  fb.innerHTML=`<div style="background:${col};border:1px solid ${bdr};border-radius:12px;padding:20px">
+    <h3 style="margin-bottom:8px">Analysis Scored: ${acc}% accuracy — +${pts} points</h3>
+    ${missed.length?`<p style="font-size:13px;margin-bottom:8px;color:var(--muted)">Flags you missed:</p><ul style="font-size:13px;line-height:2;padding-left:18px;color:var(--muted)">${missed.map(m=>`<li>${m}</li>`).join('')}</ul>`:'<p style="font-size:13px;color:var(--green)">Excellent — you identified everything correctly!</p>'}
+    <button class="btn btn-primary" style="margin-top:14px" onclick="completeLvl2()">Continue to Level 3 →</button>
+  </div>`;
+}
+function completeLvl2(){
+  showQuiz('Level 2 — Knowledge Check',S.scenario.quizzes[1],false,()=>{renderHub();goTo('page-hub');});
+}
+
+/* ════════════════════ LEVEL 3 ════════════════════ */
+function renderL3(){
+  document.getElementById('l3-prog').innerHTML=progHTML(2);
+  S.selRecs=[];
+  document.getElementById('l3-recs').innerHTML=REC_OPTIONS.map((r,i)=>{
+    const ic=r.impact.includes('Very')||r.impact==='High'?'high':'medium';
+    return `<div class="rec-card" id="rc-${i}" onclick="toggleRec(${i})">
+      <div class="rc-icon">${r.icon}</div>
+      <div class="rc-title">${r.title}</div>
+      <div class="rc-desc">${r.desc}</div>
+      <div class="rc-meta"><span class="rc-tag ${ic}">Impact: ${r.impact}</span><span class="rc-tag effort">Effort: ${r.effort}</span></div>
+    </div>`;
+  }).join('');
+  document.getElementById('l3-status').textContent='Select 2–5 improvements.';
+}
+function toggleRec(i){
+  const idx=S.selRecs.indexOf(i);
+  if(idx>-1){S.selRecs.splice(idx,1);document.getElementById('rc-'+i).classList.remove('sel');}
+  else{if(S.selRecs.length>=5){showToast('Select up to 5.','error');return;}S.selRecs.push(i);document.getElementById('rc-'+i).classList.add('sel');}
+  document.getElementById('l3-status').textContent=`${S.selRecs.length} selected. Choose 2–5.`;
+}
+function submitRecs(){
+  if(S.selRecs.length<2){showToast('Select at least 2 recommendations.','error');return;}
+  const pts=S.selRecs.length*30; S.score+=pts; S.done[2]=true; S.unlocked[3]=true; syncScores();
+  showToast(`+${pts} points!`,'success');
+  showQuiz('Level 3 — Knowledge Check',S.scenario.quizzes[2],false,()=>{renderHub();goTo('page-hub');});
+}
+
+/* ════════════════════ LEVEL 4 ════════════════════ */
+function renderL4(){
+  document.getElementById('l4-prog').innerHTML=progHTML(3);
+  S.selKpis=[];
+  document.getElementById('l4-kpis').innerHTML=KPI_OPTIONS.map((k,i)=>
+    `<div class="kpi-card" id="kc-${i}" onclick="toggleKpi(${i})">
+      <div class="kpi-icon">${k.icon}</div>
+      <div class="kpi-name">${k.name}</div>
+      <div class="kpi-desc">${k.desc}</div>
+      <span class="kpi-type">${k.type}</span>
+    </div>`).join('');
+  document.getElementById('l4-status').textContent='Select 3–5 KPIs.';
+}
+function toggleKpi(i){
+  const idx=S.selKpis.indexOf(i);
+  if(idx>-1){S.selKpis.splice(idx,1);document.getElementById('kc-'+i).classList.remove('sel');}
+  else{if(S.selKpis.length>=5){showToast('Select up to 5.','error');return;}S.selKpis.push(i);document.getElementById('kc-'+i).classList.add('sel');}
+  document.getElementById('l4-status').textContent=`${S.selKpis.length} selected. Choose 3–5.`;
+}
+function submitMetrics(){
+  if(S.selKpis.length<3){showToast('Select at least 3 KPIs.','error');return;}
+  const pts=S.selKpis.length*25; S.score+=pts; S.done[3]=true; S.unlocked[4]=true; syncScores();
+  showToast(`+${pts} points!`,'success');
+  showQuiz('Level 4 — Knowledge Check',S.scenario.quizzes[3],false,()=>{renderHub();goTo('page-hub');});
+}
+
+/* ════════════════════ LEVEL 5 ════════════════════ */
+function renderL5(){
+  document.getElementById('l5-prog').innerHTML=progHTML(4);
+  S.qAnswered=0; S.qCorrect=0;
+  document.getElementById('l5-qcount').textContent='0';
+  document.getElementById('l5-qcorrect').textContent='0';
+  document.getElementById('l5-start').style.display='inline-flex';
+  document.getElementById('l5-done').style.display='none';
+}
+function startAssessment(){
+  document.getElementById('l5-start').style.display='none';
+  runQ(4);
+}
+function runQ(qNum){
+  if(qNum>5){finishAssessment();return;}
+  const q=S.scenario.quizzes[qNum];
+  showQuiz(`Assessment — Question ${qNum-3} of 2`,q,true,()=>runQ(qNum+1));
+}
+function finishAssessment(){
+  S.done[4]=true; S.unlocked=[true,true,true,true,true];
+  document.getElementById('l5-done').style.display='block';
+  document.getElementById('l5-final').textContent=`${S.qCorrect}/2`;
+  syncScores(); renderHub();
+}
+
+/* ════════════════════ QUIZ ENGINE ════════════════ */
+function showQuiz(label,q,isAssess,cb){
+  S.qCallback=cb;
+  document.getElementById('qlabel').textContent=label;
+  document.getElementById('qtext').textContent=q.q;
+  const el=document.getElementById('qopts'); el.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const b=document.createElement('button'); b.className='qopt'; b.textContent=o;
+    b.onclick=()=>handleAnswer(i,q.ans,q.explain,isAssess); el.appendChild(b);
+  });
+  document.getElementById('qfb').className='qfb';
+  document.getElementById('qnext').className='btn btn-primary qnext';
+  document.getElementById('quiz-overlay').classList.remove('hidden');
+}
+function handleAnswer(chosen,correct,explain,isAssess){
+  if(document.querySelector('.qopt.correct'))return;
+  const opts=document.querySelectorAll('.qopt');
+  opts[chosen].classList.add(chosen===correct?'correct':'wrong');
+  opts[correct].classList.add('correct');
+  opts.forEach(o=>o.style.pointerEvents='none');
+  const fb=document.getElementById('qfb');
+  if(chosen===correct){
+    S.score+=50; if(isAssess)S.qCorrect++;
+    fb.className='qfb pos show';
+    fb.innerHTML=`✅ <strong>Correct! +50 points</strong><br><br>${explain}`;
+  } else {
+    fb.className='qfb neg show';
+    fb.innerHTML=`❌ <strong>Not quite.</strong><br><br>${explain}`;
+  }
+  if(isAssess){S.qAnswered++;document.getElementById('l5-qcount').textContent=S.qAnswered;document.getElementById('l5-qcorrect').textContent=S.qCorrect;}
+  syncScores();
+  document.getElementById('qnext').className='btn btn-primary qnext show';
+}
+function onQuizNext(){
+  document.getElementById('quiz-overlay').classList.add('hidden');
+  if(S.qCallback){const cb=S.qCallback;S.qCallback=null;cb();}
+}
+
+/* ════════════════════ RESULTS ════════════════════ */
+function showResults(){
+  const pct=Math.min(100,Math.round(S.score/800*100));
+  let emoji='🌟',title='Master Analyst',sub='Outstanding process analysis skills.';
+  if(pct<40){emoji='📚';title='Keep Learning';sub='Good start — review the concept notes and try again.';}
+  else if(pct<65){emoji='🔍';title='Process Detective';sub='Good foundations. You identified most issues correctly.';}
+  else if(pct<85){emoji='⚙️';title='Process Engineer';sub='Strong analysis skills — well done!';}
+  document.getElementById('res-emoji').textContent=emoji;
+  document.getElementById('res-title').textContent=title;
+  document.getElementById('res-sub').textContent=sub;
+  document.getElementById('res-score').textContent=S.score;
+  let w=0,a=0,ai=0,bn=0;
+  Object.values(S.flags).forEach(f=>{if(f.waste)w++;if(f.auto)a++;if(f.ai)ai++;if(f.bottleneck)bn++;});
+  document.getElementById('res-cards').innerHTML=[
+    {val:S.score,          label:'Total Score',       c:'var(--blue)'},
+    {val:`${S.qCorrect}/2`,label:'Quiz Score',        c:'var(--purple)'},
+    {val:w,                label:'Waste Flagged',      c:'var(--red)'},
+    {val:ai,               label:'AI Opps Found',      c:'var(--purple)'},
+    {val:S.selRecs.length, label:'Recommendations',    c:'var(--amber)'},
+  ].map(x=>`<div class="rsc"><div class="rsc-val" style="color:${x.c}">${x.val}</div><div class="rsc-label">${x.label}</div></div>`).join('');
+  document.getElementById('res-learnings').innerHTML=`
+    <div class="li"><h4>Map First, Fix Second</h4><p>You cannot improve what you cannot see. The as-is process map always reveals surprises. Start every improvement project by documenting reality, not the assumed ideal.</p></div>
+    <div class="li g"><h4>Not All Waste Looks the Same</h4><p>TIMWOODS covers eight types of waste. Waiting and duplication are the most common in knowledge-work processes. Eliminate or automate them before optimising anything else.</p></div>
+    <div class="li a"><h4>Automate vs AI: Different Tools for Different Jobs</h4><p>RPA and APIs handle rule-based, repetitive work. AI handles pattern recognition, prediction, and judgment support. Applying the wrong tool wastes time and money.</p></div>
+    <div class="li p"><h4>Fix the Bottleneck First</h4><p>The Theory of Constraints is unambiguous: the bottleneck limits total output. Improving any other step first won't increase throughput — it just creates a more efficient step that still waits for the constraint.</p></div>
+    <div class="li r"><h4>One Metric Is Never Enough</h4><p>Measure speed, quality, cost, and customer outcome together. Optimising only one is one of the most common — and hardest to spot — process improvement mistakes.</p></div>`;
+  goTo('page-results');
+}
+
+/* ════════════════════ UTILS ══════════════════════ */
+function syncScores(){
+  ['hub','l1','l2','l3','l4','l5'].forEach(id=>{const el=document.getElementById(id+'-score');if(el)el.textContent=S.score;});
+}
+function showToast(msg,type=''){
+  const t=document.getElementById('toast'); t.textContent=msg; t.className=`toast ${type}`;
+  clearTimeout(t._t); t._t=setTimeout(()=>{t.className='toast hidden';},3000);
+}
+</script>
+</body>
+</html>
